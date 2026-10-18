@@ -1,0 +1,66 @@
+# NavLM .gitignore
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+._*
+.idea/
+.vscode/
+.project
+.settings/
+*.iml
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Node / Expo / React Native ---
+node_modules/
+.expo/
+expo-env.d.ts
+dist/
+web-build/
+metro-cache/
+index.android.bundle
+*.jsbundle
+
+# --- Android build outputs ---
+build/
+.gradle/
+local.properties
+.cxx/
+*.hprof
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# --- Archives / large binaries ---
+*.zip
+*.tar.gz
+*.tar.bz2
+*.7z
+*.tgz
+
+# --- Model weights (NavLM inference loads GGUF — never commit weights) ---
+*.gguf
+*.ggml
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# --- Large datasets / documents ---
+*.db
+*.pdf
+*.epub
+models/
+downloads/
