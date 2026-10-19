@@ -64,3 +64,12 @@ local.properties
 *.epub
 models/
 downloads/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# --- Pipeline output (regenerable corpus — commit scrapers, not the scrape) ---
+pipeline/data/
