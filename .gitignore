@@ -73,3 +73,5 @@ venv/
 
 # --- Pipeline output (regenerable corpus — commit scrapers, not the scrape) ---
 pipeline/data/
+pipeline/shell_scripts/
+pipeline/test_new_urls.py
