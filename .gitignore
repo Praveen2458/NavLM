@@ -75,3 +75,8 @@ venv/
 pipeline/data/
 pipeline/shell_scripts/
 pipeline/test_new_urls.py
+
+# --- Local backup / broken script copies ---
+scripts/multi_account_real_generator.py.broken
+scripts/multi_account_real_generator.py.optimized_backup
+scripts/syllabus_generator.py.bak_20260409_162819
