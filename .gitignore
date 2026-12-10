@@ -85,3 +85,6 @@ training/backup_20260410/
 # --- Regenerable training outputs ---
 training/comprehensive_data/
 training/gold_standard/generated/
+
+# --- Unused template files ---
+frontend/components/__tests__/StyledText-test.js
