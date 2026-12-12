@@ -88,3 +88,14 @@ training/gold_standard/generated/
 
 # --- Unused template files ---
 frontend/components/__tests__/StyledText-test.js
+frontend/assets/fonts/SpaceMono-Regular.ttf
+
+# --- Debug logs, screenshots & one-off patch scripts ---
+frontend/.after_logs.txt
+frontend/.repro_logs.txt
+frontend/screenshot.png
+frontend/tmp_device_screen.png
+frontend/patch.py
+frontend/patch_app.js
+frontend/patch_voice.js
+frontend/metro.config.js.patch.js
