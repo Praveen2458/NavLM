@@ -115,19 +115,19 @@ const BASE_THINK: Omit<GenerationPolicy, 'maxOutputTokens'> = {
 };
 
 const SMALL_TALK_REGEX =
-  /^(?:hi|hello|hey|yo|good morning|good afternoon|good evening|how are you|who are you|thanks|thank you|ok|okay|cool|nice|bye|good night)[!. ]*$/i;
+  /^(?:hi+|hello+|hey+|yo|sup|gm|gn|hi there|hello there|good morning|good afternoon|good evening|good night|how are you|how r u|who are you|who r u|what is your name|what's your name|whats your name|what can you do|help|thanks|thank you|thx|ok|okay|cool|nice|bye|goodbye|see you)[!?. ]*$/i;
 const CODING_REGEX =
   /\b(?:code|coding|function|class|python|javascript|typescript|java|rust|go|sql|bash|regex|algorithm|api|json|typescript|react)\b/i;
 const MATH_REGEX =
-  /\b(?:calculate|solve|what is|how many|sum|difference|multiply|divide|equation|kwh|kw|mw|amps?|volts?|percentage|percent|final numeric answer|numeric answer)\b/i;
+  /\b(?:calculate|solve|how many|sum|difference|multiply|divide|equation|kwh|kw|mw|amps?|volts?|percentage|percent|final numeric answer|numeric answer)\b/i;
 const CREATIVE_REGEX =
   /\b(?:poem|story|creative|rewrite|rephrase|caption|joke|lyrics|haiku|tagline)\b/i;
 const LIVE_NEWS_REGEX =
   /\b(?:latest|today|current|recent|news|as of now|this week|newest)\b/i;
 const SHIP_CONTEXT_REGEX =
-  /\b(?:ship|vessel|onboard|on board|crew|bridge|engine room|chief engineer|chief officer|oow|master|bosun|cadet|port state|marpol|eca|ballast|bunker|bilge|purifier|boiler|pump|crankcase|scavenge|machinery|deck|cargo|pilot|radar|ecdis|colreg|logbook|sms|telemedical|lifeboat|steering gear)\b/i;
+  /\b(?:ship|vessel|onboard|on board|crew|bridge|engine room|chief engineer|chief officer|oow|master|bosun|cadet|port state|marpol|solas|stcw|mlc|imdg|imsbc|igc|ibc|gmdss|lsa|ffa|isgott|psc|mou|imo|seemp|eexi|cii|fueleu|mrv|fwg|cow|ese|ullage|drydock|bunkering|apem|epirb|sart|navtex|mayday|eca|ballast|bunker|bilge|purifier|boiler|pump|crankcase|scavenge|machinery|deck|cargo|pilot|radar|ecdis|colreg|logbook|sms|telemedical|lifeboat|liferaft|firefighting|steering gear|maritime|nautical|seafarer)\b/i;
 const COMPLIANCE_REGEX =
-  /\b(?:marpol|annex|eca|record|logbook|certificate|declaration|inspection|audit|ism|isps|quarantine|documentation|document|report(?:ed|ing)?|flag|class|port state|sopep|garbage record book|bwm|changeover|ows|oily bilge|bilge water|discharge restrictions)\b/i;
+  /\b(?:marpol|solas|stcw|mlc|imdg|imsbc|igc|ibc|isgott|psc|mou|imo|seemp|eexi|cii|fueleu|mrv|annex|eca|record|logbook|certificate|declaration|inspection|audit|ism|isps|quarantine|documentation|document|report(?:ed|ing)?|flag|class|port state|sopep|garbage record book|bwm|changeover|ows|oily bilge|bilge water|discharge restrictions)\b/i;
 const BRIDGE_REGEX =
   /\b(?:bridge|oow|restricted visibility|radar|ecdis|colreg|pilot|anchoring|traffic separation|tss|helm|watchkeeping|navigation|coastal passage|bnwas)\b/i;
 const DECK_CARGO_REGEX =
@@ -384,7 +384,7 @@ function buildTuning(policy: {
     tuning.top_k = 12;
     tuning.maxOutputTokens = policy.risk === 'high'
       ? (policy.thinkMode === 'think' ? 448 : 416)
-      : 160;
+      : 140;
     tuning.thinkingBudgetTokens = 48;
     return tuning;
   }
@@ -418,8 +418,8 @@ function buildTuning(policy: {
     tuning.presence_penalty = policy.thinkMode === 'think' ? 0.28 : 0.45;
     tuning.frequency_penalty = 0.06;
     tuning.maxOutputTokens = policy.risk === 'high'
-      ? (policy.thinkMode === 'think' ? 480 : 420)
-      : (policy.thinkMode === 'think' ? 420 : 360);
+      ? (policy.thinkMode === 'think' ? 480 : 300)
+      : (policy.thinkMode === 'think' ? 420 : 260);
     tuning.thinkingBudgetTokens = policy.risk === 'high' ? 160 : 128;
     return tuning;
   }
@@ -431,7 +431,7 @@ function buildTuning(policy: {
   tuning.frequency_penalty = policy.thinkMode === 'think' ? 0.05 : 0.08;
   tuning.maxOutputTokens = policy.risk === 'high'
     ? (policy.thinkMode === 'think' ? 448 : 416)
-    : (policy.thinkMode === 'think' ? 280 : 220);
+    : (policy.thinkMode === 'think' ? 280 : 180);
 
   if (policy.isNonMaritime && !policy.asksCoding && !policy.asksMath) {
     tuning.maxOutputTokens = policy.thinkMode === 'think' ? 220 : 180;

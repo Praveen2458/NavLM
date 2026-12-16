@@ -41,6 +41,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "51e62ace-2128-45d7-9659-dce815d9b751"
+      }
+    },
+    "owner": "praveensomarouthu"
   }
 }

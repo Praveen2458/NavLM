@@ -24,11 +24,15 @@ export function buildDeterministicReply(
 
   const lower = trimmed.toLowerCase();
 
-  if (/\bwho are you\b/.test(lower)) {
+  if (/\b(?:who are you|who r u|what is your name|what's your name|whats your name)\b/.test(lower)) {
     return "I'm NavLM. I can help with ship operations, machinery, compliance, troubleshooting, and general onboard questions.";
   }
 
-  if (/\bhow are you\b/.test(lower)) {
+  if (/\b(?:what can you do|help)\b/.test(lower)) {
+    return "I'm NavLM, an offline maritime assistant. Ask me about engine room troubleshooting, bridge navigation, deck & cargo operations, SOLAS/MARPOL compliance, safety procedures, or quick calculations.";
+  }
+
+  if (/\b(?:how are you|how r u)\b/.test(lower)) {
     return "I'm here and ready to help. Ask me about ship operations, machinery, compliance, troubleshooting, or any general onboard question.";
   }
 
@@ -36,8 +40,12 @@ export function buildDeterministicReply(
     return "You're welcome. Send the next question whenever you're ready.";
   }
 
-  if (/\b(?:bye|good night|see you)\b/.test(lower)) {
+  if (/\b(?:bye|goodbye|good night|gn|see you)\b/.test(lower)) {
     return "Take care. I'll be here when you need me.";
+  }
+
+  if (/^(?:ok|okay|cool|nice)\b/.test(lower)) {
+    return "Got it. Send your next question whenever you're ready.";
   }
 
   return 'Hello. How can I help you today? I can help with ship operations, machinery, compliance, troubleshooting, or general onboard questions.';

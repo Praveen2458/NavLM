@@ -7,7 +7,7 @@ export const MODEL_BACKBONE_LABEL = 'Qwen3 GGUF backbone';
 export const MODEL_RUNTIME_LABEL = 'llama.rn / llama.cpp';
 
 export const MODEL_ARTIFACT_CONTEXT_TOKENS = 40960;
-export const MODEL_RUNTIME_CONTEXT_TOKENS = 4096;
+export const MODEL_RUNTIME_CONTEXT_TOKENS = 2048;
 export const MODEL_ARTIFACT_SIZE_LABEL = '1.03 GB';
 export const MODEL_VOICE_ENGINE_SIZE_LABEL = '74 MB';
 export const MODEL_FORMAT_LABEL = 'GGUF';
@@ -19,7 +19,7 @@ export const MODEL_STOP_WORDS = [
   '</s>',
 ];
 
-export const RESERVED_OUTPUT_TOKENS = 1536;
+export const RESERVED_OUTPUT_TOKENS = 768;
 
 export const THINK_MODE_COPY = {
   think: {

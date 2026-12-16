@@ -30,6 +30,9 @@ const TAG = 'LLM-BRIDGE';
 const MAX_CONTEXT_TOKENS = MODEL_RUNTIME_CONTEXT_TOKENS;
 const MAX_PROMPT_TOKENS = MAX_CONTEXT_TOKENS - RESERVED_OUTPUT_TOKENS;
 const MAX_DIALOGUE_MESSAGES = 20;
+// Skip the extra LLM JSON router pass on mobile CPU — inferTurnPolicy() runs in <1ms.
+// Flip to true only on desktop/high-end devices where double inference is acceptable.
+const ENABLE_LLM_ROUTER = false;
 
 const THINK_OPEN_TAG = '<think>';
 const THINK_CLOSE_TAG = '</think>';
@@ -194,7 +197,9 @@ async function buildInferenceMessages(
   })();
   const lastUserMessage = lastUserIndex === -1 ? '' : dialogue[lastUserIndex].content;
   const fallbackPolicy = inferTurnPolicy(lastUserMessage, thinkMode);
-  const routedTurn = await routeTurnWithModel(dialogue, lastUserMessage, thinkMode);
+  const routedTurn = ENABLE_LLM_ROUTER
+    ? await routeTurnWithModel(dialogue, lastUserMessage, thinkMode)
+    : null;
   const policy = routedTurn?.policy ?? fallbackPolicy;
   const useHistory =
     routedTurn?.useHistory ??
@@ -533,8 +538,8 @@ export async function loadModel(): Promise<void> {
         use_mlock: false,
         no_extra_bufts: true,
         n_ctx: MODEL_RUNTIME_CONTEXT_TOKENS,
-        n_batch: 128,
-        n_ubatch: 64,
+        n_batch: 512,
+        n_ubatch: 256,
         n_threads: 4,
         n_gpu_layers: 0,
         flash_attn_type: 'off',
@@ -575,6 +580,20 @@ export async function generateResponse(options: GenerateOptions): Promise<void> 
   }
 
   try {
+    const runtimeThinkMode: 'think' | 'no_think' = thinkMode;
+    const lastUserMessage =
+      [...messages].reverse().find((message) => message.role === 'user')?.content?.trim() ?? '';
+
+    // Check instant deterministic replies BEFORE touching llamaContext or routing.
+    const quickPolicy = inferTurnPolicy(lastUserMessage, runtimeThinkMode);
+    const deterministicReply = buildDeterministicReply(quickPolicy, lastUserMessage);
+    if (deterministicReply) {
+      logger.info(TAG, `Deterministic instant reply domain=${quickPolicy.domain} style=${quickPolicy.responseStyle}`);
+      onToken(deterministicReply);
+      onComplete(Math.max(1, deterministicReply.split(/\s+/).filter(Boolean).length));
+      return;
+    }
+
     if (!llamaContext) {
       await loadModel();
     }
@@ -586,23 +605,19 @@ export async function generateResponse(options: GenerateOptions): Promise<void> 
     let thinkStartMs = 0;
     let tagBuffer = '';
 
-    const runtimeThinkMode: 'think' | 'no_think' = thinkMode;
     const inferenceInput = await buildInferenceMessages(messages, runtimeThinkMode);
     const policy = inferenceInput.policy;
     const tuning = policy.tuning;
-    const lastUserMessage =
-      [...messages].reverse().find((message) => message.role === 'user')?.content?.trim() ?? '';
-    const deterministicReply = buildDeterministicReply(policy, lastUserMessage);
 
-    if (deterministicReply) {
-      logger.info(TAG, `Deterministic reply path domain=${policy.domain} style=${policy.responseStyle}`);
-      onToken(deterministicReply);
-      onComplete(Math.max(1, deterministicReply.split(/\s+/).filter(Boolean).length));
-      return;
-    }
-
+    // Skip lengthy few-shot examples in Direct mode (except numeric/code) to cut CPU prefill latency.
+    const useFewShot =
+      runtimeThinkMode === 'think' ||
+      policy.responseStyle === 'numeric' ||
+      policy.responseStyle === 'code';
     const preparedMessages = await trimMessagesToContext(
-      injectFewShotMessages(inferenceInput.messages, buildFewShotMessages(policy)),
+      useFewShot
+        ? injectFewShotMessages(inferenceInput.messages, buildFewShotMessages(policy))
+        : inferenceInput.messages,
       runtimeThinkMode,
     );
 
